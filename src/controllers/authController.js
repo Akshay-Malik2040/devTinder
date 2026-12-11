@@ -2,6 +2,14 @@ const { validateSignUpData } = require("../utils/validation");
 const bcrypt = require("bcrypt");
 const User = require("../models/user");
 
+const isProd = process.env.NODE_ENV === "production";
+const cookieOptions = {
+    httpOnly: true,
+    maxAge: 7 * 24 * 60 * 60 * 1000,
+    sameSite: isProd ? "none" : "lax",
+    secure: isProd,
+};
+
 const signup = async (req, res) => {
     try {
         validateSignUpData(req);
@@ -17,11 +25,11 @@ const signup = async (req, res) => {
         const signUpUser = await user.save();
         const token = await user.getJWT();
 
-        res.cookie("token", token);
+        res.cookie("token", token, cookieOptions);
         res.json({ message: "Sign Up successfully", signUpUser });
 
     } catch (err) {
-        res.send("Error : " + err.message);
+        res.status(400).json({error : err.message});
     }
 };
 
@@ -40,7 +48,7 @@ const login = async (req, res) => {
 
         const token = await user.getJWT();
 
-        res.cookie("token", token);
+        res.cookie("token", token,cookieOptions);
         res.json({
             message: "Login Successfully",
             user: user
@@ -52,7 +60,11 @@ const login = async (req, res) => {
 };
 
 const logout = (req, res) => {
-    res.cookie("token", null, { expires: new Date(Date.now()) });
+    res.clearCookie("token", {
+        httpOnly: true,
+        sameSite: isProd ? "none" : "lax",
+        secure: isProd,
+    });
     res.send("Logout successfully!!");
 };
 

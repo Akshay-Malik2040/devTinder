@@ -46,8 +46,9 @@ const getConnections = async (req, res) => {
 const getFeed = async (req, res) => {
     try {
         const loggedInUser = req.user;
-        const page = parseInt(req.query.page) || 1;
-        const limit = parseInt(req.query.limit) || 10;
+        const page = Math.max(1, parseInt(req.query.page, 10) || 1);
+        const rawLimit = parseInt(req.query.limit, 10) || 10;
+        const limit = Math.min(50, Math.max(1, rawLimit));
         const skip = (page - 1) * limit;
         const connectionRequest = await ConnectionRequest.find({
             $or: [

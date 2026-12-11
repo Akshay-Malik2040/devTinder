@@ -1,3 +1,4 @@
+require("dotenv").config();
 const express = require('express');
 const { connectDB } = require("./config/database")
 const app = express();
@@ -9,14 +10,13 @@ const { userRouter } = require("./routes/user")
 const http=require('http');
 const cors= require("cors");
 const initializeSocket = require('./utils/socket');
-require("dotenv").config();
 
 
 app.use(express.json());
 app.use(cookieParser());
 app.use(
   cors({
-    origin: "http://localhost:5173",
+     origin: process.env.CLIENT_URL || "http://localhost:5173",
     methods: ["GET", "POST", "PUT", "PATCH", "DELETE"],
     credentials: true,
   })
@@ -32,9 +32,10 @@ initializeSocket(server);
 
 connectDB().then(() => {
     console.log("DB is connected successfullly")
-    server.listen(3000, () => {
-        console.log("Server is successfully listening on port 3000...")
-    })
+    const PORT = process.env.PORT || 3000;
+    server.listen(PORT, () => {
+        console.log(`Server is successfully listening on port ${PORT}...`);
+    });
 }).catch(err => {
     console.log("Error" + err.message);
 })

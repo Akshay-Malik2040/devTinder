@@ -11,6 +11,10 @@ const sendRequest = async (req, res) => {
             throw new Error("Not a valid Status");
         }
 
+        if (toUserId.toString() === fromUserId.toString()) {
+            throw new Error("Cannot send req to Yourself");
+        }
+
         const existingConnectionRequest = await ConnectionRequest.findOne({
             $or: [
                 { fromUserId, toUserId },
@@ -25,10 +29,6 @@ const sendRequest = async (req, res) => {
         const toUser = await User.findById(toUserId).exec();
         if (!toUser) {
             throw new Error("User not found");
-        }
-
-        if (toUserId.toString() === fromUserId.toString()) {
-            throw new Error("Cannot send req to Yourself");
         }
 
         const connectionRequest = new ConnectionRequest({
@@ -62,7 +62,7 @@ const reviewRequest = async (req, res) => {
 
         connectionRequest.status = status;
         const data = await connectionRequest.save();
-        res.json({ message: "Connection Request accepted", data });
+        res.json({ message: `Connection Request ${status}`, data });
     } catch (err) {
         res.status(400).json({ message: err.message });
     }

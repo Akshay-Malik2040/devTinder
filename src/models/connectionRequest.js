@@ -21,6 +21,9 @@ const connectionRequestSchema= new mongoose.Schema({
     }
 },{timestamps:true});
 
+connectionRequestSchema.index({ fromUserId: 1, toUserId: 1 }, { unique: true });
+connectionRequestSchema.index({ toUserId: 1, status: 1 });
+
 const ConnectionRequest=new mongoose.model('ConnectionRequest',connectionRequestSchema);
 
 module.exports={ConnectionRequest};
